@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تالت سنة سوا ♥</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 50% 65%,#612449,#28142f 48%,#0b091c);color:#fff4ed;display:grid;place-items:center;min-height:100svh;text-align:center;font-family:Tahoma,Arial,sans-serif}
+main{position:relative;width:min(92%,42rem)}
+canvas{position:fixed;inset:0;pointer-events:none}
+small{color:#ffd0b9;font:italic 18px Georgia;letter-spacing:4px}
+h1{position:relative;font:normal clamp(80px,22vw,155px) Georgia;margin:.18em auto;width:fit-content;text-shadow:0 0 38px #ff809575}
+p{font-size:clamp(19px,5vw,29px);line-height:1.9;margin:0 auto 1.25em;text-wrap:balance}
+button{background:#ffdbc9;color:#471935;border:none;padding:14px 32px;border-radius:40px;font:bold 17px Tahoma;cursor:pointer}
+.cross:after,.cross:before{content:'';position:absolute;left:5%;top:55%;width:90%;height:4px;background:#ff788e;border-radius:9px;transform:rotate(22deg);animation:line .3s both}
+.cross:before{transform:rotate(-22deg);animation-delay:.17s}
+@keyframes line{from{scale:0 1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<main><small dir="ltr">2024　♡　2027</small>
+<section aria-live="polite"><h1>♡</h1><p>بتتذكّري كيف بلّشت حكايتنا؟</p></section>
+<button>افتحي رسالتك</button></main>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),year=$('h1'),note=$('p'),play=$('button')
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
+function resize(){
+ const d=Math.min(devicePixelRatio,2)
+ canvas.width=innerWidth*d;canvas.height=innerHeight*d
+ canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px'
+ ctx.scale(d,d)
+}
+resize();addEventListener('resize',resize)
+const stars=Array.from({length:135},()=>[Math.random(),Math.random()])
+let sparks=[]
+function burst(x,y){
+ if(quiet)return
+ for(let i=0;i<84;i++){
+  const angle=i*2.4,v=40+Math.random()*175
+  sparks.push({x,y,vx:v*Math.cos(angle),vy:v*Math.sin(angle)-55,t:performance.now(),heart:i%7===0,color:['#ffc697','#ff769c','#fff5da'][i%3]})
+ }
+}
+function draw(now){
+ ctx.clearRect(0,0,innerWidth,innerHeight)
+ ctx.fillStyle='#ffe5d6'
+ for(const [x,y] of stars){
+  ctx.globalAlpha=.4+.3*Math.sin(now/950+x*60)
+  ctx.fillRect(x*innerWidth,y*innerHeight,1.6,1.6)
+ }
+ sparks=sparks.filter(s=>now-s.t<1900)
+ for(const s of sparks){
+  const t=(now-s.t)/1000,x=s.x+t*s.vx,y=s.y+t*s.vy+65*t*t
+  ctx.globalAlpha=1-t/1.9;ctx.fillStyle=s.color;ctx.font='20px Georgia'
+  if(s.heart)ctx.fillText('♥',x,y);else ctx.fillRect(x,y,3,3)
+ }
+ if(!quiet)requestAnimationFrame(draw)
+}
+draw(0)
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+play.onclick=async()=>{
+ play.hidden=true
+ for(let n=2024;n<=2027;n++){
+  year.className='';year.textContent=n
+  note.textContent=['هون بلّشت حكايتنا…','ومرقت سنة تانية…','وهي تالت سنة ونحنا سوا','وسنة جديدة معكِ ♥'][n-2024]
+  if(!quiet)year.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:440})
+  if(n===2027)break
+  await wait(n===2026?1700:1000)
+  year.className='cross';await wait(830)
+  if(n===2026){
+   const r=year.getBoundingClientRect()
+   burst(innerWidth/2,r.top+r.height/2)
+   if(!quiet)year.animate([{opacity:1},{opacity:0,transform:'scale(1.55)'}],{duration:520,fill:'none'})
+   await wait(520)
+  }
+ }
+ for(const x of [.22,.77,.48,.16,.84]){
+  burst(innerWidth*x,innerHeight*(.19+Math.random()*.28));await wait(425)
+ }
+ note.innerHTML='ما مرقت بس سنين…<br>كل دقيقة عشتها معك كانت من أحلى تفاصيل حياتي.'
+ play.textContent='نرجع من الأوّل ♡';play.hidden=false
+}
+</script></html>
